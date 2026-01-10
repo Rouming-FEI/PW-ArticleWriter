@@ -12,7 +12,8 @@ const App = () => {
     const [content, setContent] = useState(initialData.content || '');
     const [title, setTitle] = useState(initialData.title || '');
     const [postId, setPostId] = useState(initialData.postId || 0);
-    const [viewMode, setViewMode] = useState('preview'); // 'edit', 'preview' (Simplifying to 2 modes for this design)
+    // Removed strict edit/preview toggle, adopting split view by default
+    const [showPreview, setShowPreview] = useState(true);
     const [theme, setTheme] = useState('light'); // 'light' or 'dark'
     const [isSaving, setIsSaving] = useState(false);
     const [toc, setToc] = useState([]);
@@ -156,35 +157,33 @@ const App = () => {
                     </label>
                     <button onClick={handleExportMD}>Export MD</button>
                     <button onClick={handleExportPDF}>Export PDF</button>
-                    <button onClick={() => setViewMode(viewMode === 'edit' ? 'preview' : 'edit')}>
-                        {viewMode === 'edit' ? 'Preview Mode' : 'Edit Mode'}
+                    <button onClick={() => setShowPreview(!showPreview)} title="Toggle Split View">
+                        {showPreview ? 'Collapse Preview' : 'Show Preview'}
                     </button>
                     <button className="primary" onClick={handleSave} disabled={isSaving}>
                         {isSaving ? 'Saving...' : 'Publish'}
                     </button>
                 </div>
 
-                <div className="pw-content-wrapper">
-                    {viewMode === 'edit' && (
-                        <div className="pw-pane">
-                            <input
-                                type="text"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                className="pw-edit-title-input"
-                                placeholder="Article Title"
-                            />
-                            <textarea
-                                className="pw-textarea"
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                placeholder="Start writing directly in Markdown..."
-                            />
-                        </div>
-                    )}
+                <div className={`pw-content-wrapper ${showPreview ? 'split-view' : 'single-view'}`}>
+                    <div className="pw-pane pw-editor-pane">
+                        <input
+                            type="text"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            className="pw-edit-title-input"
+                            placeholder="Article Title"
+                        />
+                        <textarea
+                            className="pw-textarea"
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                            placeholder="Start writing directly in Markdown..."
+                        />
+                    </div>
 
-                    {viewMode === 'preview' && (
-                        <div className="pw-pane">
+                    {showPreview && (
+                        <div className="pw-pane pw-preview-pane">
                             <div className="pw-preview" ref={previewRef}>
                                 <div className="pw-doc-meta">
                                     <div className="pw-doc-title-display">{title || 'Untitled Document'}</div>

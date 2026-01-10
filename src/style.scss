@@ -230,13 +230,38 @@ body.admin-bar #pw-article-writer-app {
         overflow: hidden;
         position: relative;
 
+        &.split-view {
+            flex-direction: row;
+
+            .pw-pane {
+                max-width: 50%;
+                /* Each takes half */
+                padding: 24px 32px;
+                /* Reduce padding for split view */
+            }
+
+            .pw-editor-pane {
+                border-right: 1px solid var(--pw-border-color);
+            }
+        }
+
+        &.single-view {
+            flex-direction: column;
+
+            .pw-pane {
+                max-width: 800px;
+                /* Center centered column */
+                margin: 0 auto;
+                width: 100%;
+            }
+        }
+
         /* Editor & Preview Common */
         .pw-pane {
             flex: 1;
             overflow-y: auto;
+            /* Default padding, overridden in split-view */
             padding: 40px 60px;
-            max-width: 800px;
-            margin: 0 auto;
 
             &::-webkit-scrollbar {
                 width: 8px;
