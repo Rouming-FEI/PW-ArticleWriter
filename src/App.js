@@ -12,10 +12,36 @@ const App = () => {
     const [content, setContent] = useState(initialData.content || '');
     const [title, setTitle] = useState(initialData.title || '');
     const [postId, setPostId] = useState(initialData.postId || 0);
-    const [viewMode, setViewMode] = useState('split'); // edit, split, preview
+    const [viewMode, setViewMode] = useState('preview'); // 'edit', 'preview' (Simplifying to 2 modes for this design)
+    const [theme, setTheme] = useState('light'); // 'light' or 'dark'
     const [isSaving, setIsSaving] = useState(false);
+    const [toc, setToc] = useState([]);
 
     const previewRef = useRef(null);
+
+    // Apply theme to body
+    useEffect(() => {
+        // Find the container and apply theme
+        const app = document.getElementById('pw-article-writer-app');
+        if (app) app.setAttribute('data-theme', theme);
+    }, [theme]);
+
+    // Generate TOC
+    useEffect(() => {
+        const lines = content.split('\n');
+        const headings = [];
+        lines.forEach((line, index) => {
+            const match = line.match(/^(#{1,6})\s+(.*)$/);
+            if (match) {
+                headings.push({
+                    level: match[1].length,
+                    text: match[2],
+                    id: `heading-${index}`
+                });
+            }
+        });
+        setToc(headings);
+    }, [content]);
 
     // Auto-save or Manual save to WordPress
     const handleSave = async () => {
@@ -73,21 +99,15 @@ const App = () => {
     // Export PDF
     const handleExportPDF = () => {
         if (!previewRef.current) return;
-
-        // Simple PDF export using jsPDF
-        // For better results, html2canvas or specific PDF generators are needed.
-        // Here we create a new PDF document.
         const doc = new jsPDF();
-
-        // We can capture the HTML from previewRef
         doc.html(previewRef.current, {
             callback: function (doc) {
                 doc.save('document.pdf');
             },
             x: 10,
             y: 10,
-            width: 190, // target width in the PDF document
-            windowWidth: 800 // window width in CSS pixels
+            width: 190,
+            windowWidth: 800
         });
     };
 
@@ -101,59 +121,92 @@ const App = () => {
         element.click();
     };
 
-    return (
-        <div className="pw-article-writer-container">
-            {/* Toolbar */}
-            <div className="pw-toolbar">
-                <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="pw-title-input"
-                    placeholder="Enter article title..."
-                    style={{ fontSize: '18px', border: 'none', background: 'transparent', flex: 1, outline: 'none', fontWeight: 600 }}
-                />
+    const toggleTheme = () => {
+        setTheme(theme === 'light' ? 'dark' : 'light');
+    };
 
-                <div className="pw-actions">
-                    <label className="pw-btn">
+    return (
+        <div id="pw-article-writer-app" style={{ height: '100vh', display: 'flex' }}>
+            {/* Left Sidebar TOC */}
+            <div className="pw-sidebar">
+                <div className="pw-sidebar-header">
+                    <a href="edit.php" className="pw-back-btn" title="Back to WordPress">←</a>
+                    <span>Outline</span>
+                    <div style={{ width: 24 }}></div>{/* spacer */}
+                </div>
+                <div className="pw-toc">
+                    {toc.length === 0 && <div style={{ padding: '10px', color: 'var(--pw-text-secondary)', fontSize: '12px' }}>No headings found</div>}
+                    {toc.map((heading, i) => (
+                        <div key={i} className="pw-toc-item" data-level={heading.level}>
+                            {heading.text}
+                        </div>
+                    ))}
+                </div>
+                <div className="pw-theme-toggle" onClick={toggleTheme}>
+                    <span>{theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}</span>
+                </div>
+            </div>
+
+            {/* Main Content Area */}
+            <div className="pw-main">
+                <div className="pw-main-header">
+                    <label className="pw-btn" style={{ cursor: 'pointer', fontSize: '13px', marginRight: '10px' }}>
                         Import
                         <input type="file" onChange={handleFileUpload} style={{ display: 'none' }} accept=".docx,.md" />
                     </label>
                     <button onClick={handleExportMD}>Export MD</button>
                     <button onClick={handleExportPDF}>Export PDF</button>
-                    <button onClick={() => setViewMode(viewMode === 'edit' ? 'split' : 'edit')}>
-                        {viewMode === 'edit' ? 'Preview' : 'Editor Only'}
+                    <button onClick={() => setViewMode(viewMode === 'edit' ? 'preview' : 'edit')}>
+                        {viewMode === 'edit' ? 'Preview Mode' : 'Edit Mode'}
                     </button>
                     <button className="primary" onClick={handleSave} disabled={isSaving}>
-                        {isSaving ? 'Saving...' : 'Publish / Update'}
+                        {isSaving ? 'Saving...' : 'Publish'}
                     </button>
                 </div>
-            </div>
 
-            {/* Main Editor Area */}
-            <div className="pw-editor-container" style={{ display: 'flex', height: 'calc(100vh - 100px)' }}>
-                {(viewMode === 'edit' || viewMode === 'split') && (
-                    <textarea
-                        className="pw-textarea"
-                        value={content}
-                        onChange={(e) => setContent(e.target.value)}
-                        placeholder="Start writing in Markdown..."
-                        style={{ flex: 1, padding: '20px', resize: 'none', border: 'none', outline: 'none' }}
-                    />
-                )}
+                <div className="pw-content-wrapper">
+                    {viewMode === 'edit' && (
+                        <div className="pw-pane">
+                            <input
+                                type="text"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                className="pw-edit-title-input"
+                                placeholder="Article Title"
+                            />
+                            <textarea
+                                className="pw-textarea"
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                placeholder="Start writing directly in Markdown..."
+                            />
+                        </div>
+                    )}
 
-                {(viewMode === 'split' || viewMode === 'preview') && (
-                    <div className="pw-preview" ref={previewRef} style={{ flex: 1, padding: '20px', overflowY: 'auto', background: '#fafafa', borderLeft: '1px solid #eee' }}>
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                            {content}
-                        </ReactMarkdown>
-                    </div>
-                )}
-            </div>
-
-            <div className="pw-statusbar">
-                <span>Words: {content.length}</span>
-                <span>Feishu Style Editor</span>
+                    {viewMode === 'preview' && (
+                        <div className="pw-pane">
+                            <div className="pw-preview" ref={previewRef}>
+                                <div className="pw-doc-meta">
+                                    <div className="pw-doc-title-display">{title || 'Untitled Document'}</div>
+                                    <div className="pw-doc-info">
+                                        <div className="pw-avatar-placeholder">
+                                            <span>{initialData.author ? initialData.author.charAt(0).toUpperCase() : 'U'}</span>
+                                        </div>
+                                        <span style={{ fontWeight: 500, color: 'var(--pw-text-primary)' }}>{initialData.author || 'Author'}</span>
+                                        <span>|</span>
+                                        <span>{initialData.date || 'Just now'}</span>
+                                    </div>
+                                    <div className="pw-license-bar">
+                                        本文档遵循知识共享署名-非商业性使用-相同方式共享 (CC BY-NC-SA 4.0) 协议
+                                    </div>
+                                </div>
+                                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                    {content}
+                                </ReactMarkdown>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
