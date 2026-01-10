@@ -17,25 +17,28 @@ class PW_Article_Writer {
 
 	public function __construct() {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'add_meta_boxes', array( $this, 'register_editor_meta_box' ) );
-		// Disable default editor for posts when this plugin is active
-		// Note: In a real production plugin, you might want a settings page to toggle this.
-		add_action( 'init', array( $this, 'disable_content_editor' ) );
-        add_action( 'edit_form_after_title', array( $this, 'render_app_container' ) );
+        add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 	}
 
-    public function disable_content_editor() {
-        // Disabling the editor for 'post' type. Add other types if necessary.
-        remove_post_type_support( 'post', 'editor' );
+    public function add_admin_menu() {
+        add_menu_page(
+            __( 'Article Writer', 'pw-article-writer' ),
+            __( 'Article Writer', 'pw-article-writer' ),
+            'edit_posts',
+            'pw-article-writer',
+            array( $this, 'render_editor_page' ),
+            'dashicons-edit',
+            5
+        );
+    }
+    
+    public function render_editor_page() {
+        echo '<div id="pw-article-writer-app"></div>';
     }
 
 	public function enqueue_assets( $hook ) {
-		// Only load on post edit screens
-		global $post;
-		if ( ! $post || 'post' !== $post->post_type ) {
-			return;
-		}
-        if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
+        // Only load on our plugin page
+        if ( 'toplevel_page_pw-article-writer' !== $hook ) {
             return;
         }
 
@@ -56,27 +59,28 @@ class PW_Article_Writer {
 			$asset_file['version']
 		);
         
+        $post_id = isset($_GET['post_id']) ? intval($_GET['post_id']) : 0;
+        $content = '';
+        $title = '';
+
+        if ($post_id > 0) {
+            $post = get_post($post_id);
+            if ($post) {
+                $content = $post->post_content;
+                $title = $post->post_title;
+            }
+        }
+
         // Pass post data to JS
         wp_localize_script( 'pw-article-writer', 'pwArticleWriterData', array(
-            'postId' => $post->ID,
+            'postId' => $post_id,
             'nonce'  => wp_create_nonce( 'wp_rest' ),
-            'content' => $post->post_content,
-            'title' => $post->post_title,
+            'content' => $content,
+            'title' => $title,
         ) );
 	}
 
-    public function render_app_container( $post ) {
-        if ( 'post' !== $post->post_type ) {
-            return;
-        }
-        echo '<div id="pw-article-writer-app"></div>';
-        // Hide the default title input if we want to replace it too, but usually keeping WP title is safer.
-        // We will just replace the content area.
-    }
-
-	public function register_editor_meta_box() {
-		// We could use a meta box, but 'edit_form_after_title' action is often better for a full-width editor experience.
-	}
+    public function render_editor_page() {
 }
 
 new PW_Article_Writer();

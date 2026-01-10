@@ -11,6 +11,7 @@ const App = () => {
     const initialData = window.pwArticleWriterData || {};
     const [content, setContent] = useState(initialData.content || '');
     const [title, setTitle] = useState(initialData.title || '');
+    const [postId, setPostId] = useState(initialData.postId || 0);
     const [viewMode, setViewMode] = useState('split'); // edit, split, preview
     const [isSaving, setIsSaving] = useState(false);
 
@@ -20,19 +21,31 @@ const App = () => {
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            await apiFetch({
-                path: `/wp/v2/posts/${initialData.postId}`,
+            const isNew = postId === 0;
+            const path = isNew ? '/wp/v2/posts' : `/wp/v2/posts/${postId}`;
+
+            const response = await apiFetch({
+                path: path,
                 method: 'POST',
                 data: {
                     title: title,
                     content: content,
-                    status: 'publish' // or keep current status
+                    status: 'publish' // or 'draft'
                 }
             });
-            alert('Saved successfully!');
+
+            if (isNew && response.id) {
+                setPostId(response.id);
+                // Update URL without reload to make it bookmarkable/refreshable
+                const newUrl = new URL(window.location);
+                newUrl.searchParams.set('post_id', response.id);
+                window.history.pushState({}, '', newUrl);
+            }
+
+            alert(isNew ? 'Published successfully!' : 'Updated successfully!');
         } catch (error) {
             console.error(error);
-            alert('Save failed.');
+            alert('Save failed: ' + (error.message || 'Unknown error'));
         } finally {
             setIsSaving(false);
         }
