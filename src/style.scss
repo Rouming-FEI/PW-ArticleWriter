@@ -590,23 +590,31 @@ body.admin-bar #pw-article-writer-app {
     .pw-input,
     .pw-textarea-small {
         width: 100%;
-        padding: 8px 10px;
+        padding: 8px 12px;
         border: 1px solid var(--pw-border-color);
         border-radius: 4px;
         font-size: 13px;
         background: var(--pw-bg-body);
         color: var(--pw-text-primary);
         outline: none;
-        transition: border-color 0.2s;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) inset;
+
+        &:hover {
+            border-color: #8c8f94;
+        }
 
         &:focus {
             border-color: var(--pw-accent-color);
+            box-shadow: 0 0 0 1px var(--pw-accent-color);
         }
     }
 
     .pw-textarea-small {
         resize: vertical;
         font-family: inherit;
+        line-height: 1.5;
+        min-height: 80px;
     }
 
     .pw-checkbox-list {
@@ -622,9 +630,11 @@ body.admin-bar #pw-article-writer-app {
         &::-webkit-scrollbar {
             width: 4px;
         }
+
         &::-webkit-scrollbar-track {
             background: transparent;
         }
+
         &::-webkit-scrollbar-thumb {
             background-color: rgba(0, 0, 0, 0.1);
             border-radius: 4px;
@@ -677,13 +687,14 @@ body.admin-bar #pw-article-writer-app {
         transition: all 0.2s ease;
 
         &:hover {
-            background-color: rgba(34, 113, 177, 0.05); /* WordPress Blue Tint */
+            background-color: rgba(34, 113, 177, 0.05);
+            /* WordPress Blue Tint */
             border-color: var(--pw-accent-color);
             text-decoration: none;
         }
 
         &:active {
-           background-color: rgba(34, 113, 177, 0.1); 
+            background-color: rgba(34, 113, 177, 0.1);
         }
     }
 
@@ -693,36 +704,56 @@ body.admin-bar #pw-article-writer-app {
         display: flex;
         gap: 6px;
         align-items: center;
+        padding: 4px;
+        background: rgba(0, 0, 0, 0.02);
+        border-radius: 6px;
 
         .pw-input-small {
             flex: 1;
-            padding: 4px 8px;
+            padding: 6px 10px;
             border: 1px solid var(--pw-border-color);
             border-radius: 4px;
-            font-size: 12px;
+            font-size: 13px;
             background: var(--pw-bg-body);
             color: var(--pw-text-primary);
+            outline: none;
+            transition: all 0.2s;
+
+            &:focus {
+                border-color: var(--pw-accent-color);
+                box-shadow: 0 0 0 1px var(--pw-accent-color);
+            }
         }
 
         .pw-btn-small {
-            padding: 4px 10px;
+            padding: 6px 12px;
             border: 1px solid var(--pw-border-color);
             border-radius: 4px;
             font-size: 12px;
             background: var(--pw-bg-body);
             cursor: pointer;
+            transition: all 0.2s;
 
             &.confirm {
                 background: var(--pw-accent-color);
                 color: #fff;
                 border-color: var(--pw-accent-color);
+
+                &:hover {
+                    background: #135e96;
+                    /* Darker blue */
+                }
             }
 
             &.cancel {
                 color: var(--pw-text-secondary);
+                background: transparent;
+                border-color: transparent;
 
                 &:hover {
-                    color: var(--pw-text-primary);
+                    color: #d63638;
+                    /* Delete red */
+                    background: rgba(214, 54, 56, 0.05);
                 }
             }
         }
@@ -795,41 +826,49 @@ body.admin-bar #pw-article-writer-app {
     .pw-radio-list {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
         margin-bottom: 16px;
 
         .pw-radio-item {
             display: flex;
             align-items: flex-start;
             cursor: pointer;
-            margin-bottom: 4px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
 
-            input[type="radio"] {
-                margin-top: 3px;
-                margin-right: 10px;
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.04);
             }
 
+            input[type="radio"],
             input[type="checkbox"] {
                 margin-top: 3px;
-                margin-right: 10px;
+                margin-right: 12px;
+                width: 16px;
+                height: 16px;
+                accent-color: var(--pw-accent-color);
+                cursor: pointer;
             }
 
             .pw-radio-content {
                 display: flex;
                 flex-direction: column;
+                flex: 1;
 
                 .pw-radio-label {
                     font-size: 13px;
                     color: var(--pw-text-primary);
                     font-weight: 500;
                     line-height: 1.4;
+                    margin-bottom: 2px;
                 }
 
                 .pw-radio-desc {
                     font-size: 12px;
                     color: var(--pw-text-secondary);
                     line-height: 1.4;
-                    margin-top: 2px;
                 }
             }
         }

@@ -469,32 +469,6 @@ const App = () => {
                                 </div>
                             </div>
 
-                            {/* Format Section */}
-                            <div className="pw-settings-section">
-                                <h3 className="pw-section-title">格式</h3>
-                                <div className="pw-radio-list">
-                                    {['standard', 'image', 'aside', 'status', 'video', 'audio', 'quote', 'link', 'gallery', 'chat'].map(fmt => (
-                                        <label className="pw-radio-item" key={fmt}>
-                                            <input type="radio" name="format" value={fmt} checked={format === fmt} onChange={(e) => setFormat(e.target.value)} />
-                                            <div className="pw-radio-content">
-                                                <span className="pw-radio-label">
-                                                    {fmt === 'standard' && '标准'}
-                                                    {fmt === 'image' && '图片'}
-                                                    {fmt === 'aside' && '日志'}
-                                                    {fmt === 'status' && '状态'}
-                                                    {fmt === 'video' && '视频'}
-                                                    {fmt === 'audio' && '音频'}
-                                                    {fmt === 'quote' && '引语'}
-                                                    {fmt === 'link' && '链接'}
-                                                    {fmt === 'gallery' && '相册'}
-                                                    {fmt === 'chat' && '聊天'}
-                                                </span>
-                                            </div>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-
                             {/* Categories */}
                             <div className="pw-settings-section">
                                 <h3 className="pw-section-title">分类目录</h3>
