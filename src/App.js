@@ -42,6 +42,8 @@ const App = () => {
     const [newCatName, setNewCatName] = useState('');
 
     const previewRef = useRef(null);
+    const editorRef = useRef(null);
+    const scrollSource = useRef(null); // 'editor' or 'preview'
 
     // Apply theme
     useEffect(() => {
@@ -102,18 +104,61 @@ const App = () => {
         }
         const lines = content.split(/\r?\n/);
         const headings = [];
-        lines.forEach((line) => {
+        lines.forEach((line, index) => {
             // Trim leading spaces to be robust
             const match = line.trimStart().match(/^(#{1,6})\s+(.*)$/);
             if (match) {
                 headings.push({
                     level: match[1].length,
-                    text: match[2].trim()
+                    text: match[2].trim(),
+                    lineIndex: index
                 });
             }
         });
         setToc(headings);
     }, [content]);
+
+    // Scroll to Heading
+    const scrollToHeading = (index, lineIndex) => {
+        // ... (existing code, relying on refs)
+    };
+
+    // Sync Scroll Handlers
+    const handleEditorScroll = (e) => {
+        if (scrollSource.current === 'preview') return;
+
+        const editor = e.target;
+        // The preview pane container is the parent of the preview content div
+        const previewPane = previewRef.current ? previewRef.current.parentElement : null;
+
+        if (editor && previewPane) {
+            // Check if scrollable
+            const editorScrollable = editor.scrollHeight - editor.clientHeight;
+            const previewScrollable = previewPane.scrollHeight - previewPane.clientHeight;
+
+            if (editorScrollable > 0 && previewScrollable > 0) {
+                const percentage = editor.scrollTop / editorScrollable;
+                previewPane.scrollTop = percentage * previewScrollable;
+            }
+        }
+    };
+
+    const handlePreviewScroll = (e) => {
+        if (scrollSource.current === 'editor') return;
+
+        const previewPane = e.target;
+        const editor = editorRef.current;
+
+        if (editor && previewPane) {
+            const editorScrollable = editor.scrollHeight - editor.clientHeight;
+            const previewScrollable = previewPane.scrollHeight - previewPane.clientHeight;
+
+            if (editorScrollable > 0 && previewScrollable > 0) {
+                const percentage = previewPane.scrollTop / previewScrollable;
+                editor.scrollTop = percentage * editorScrollable;
+            }
+        }
+    };
 
     // Handle Media Upload/Selection
     const openMediaLibrary = () => {
@@ -290,7 +335,14 @@ const App = () => {
                 <div className="pw-toc">
                     {toc.length === 0 && <div style={{ padding: '10px', color: 'var(--pw-text-secondary)', fontSize: '12px' }}>未检测到标题</div>}
                     {toc.map((heading, i) => (
-                        <div key={i} className="pw-toc-item" data-level={heading.level}>{heading.text}</div>
+                        <div
+                            key={i}
+                            className="pw-toc-item"
+                            data-level={heading.level}
+                            onClick={() => scrollToHeading(i, heading.lineIndex)}
+                        >
+                            {heading.text}
+                        </div>
                     ))}
                 </div>
                 <div className="pw-theme-toggle" onClick={toggleTheme}>
@@ -333,11 +385,23 @@ const App = () => {
                     <div className={`pw-content-wrapper ${showPreview ? 'split-view' : 'single-view'}`}>
                         <div className="pw-pane pw-editor-pane">
                             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="pw-edit-title-input" placeholder="输入文章标题..." />
-                            <textarea className="pw-textarea" value={content} onChange={(e) => setContent(e.target.value)} placeholder="在此使用 Markdown 格式输入内容..." />
+                            <textarea
+                                ref={editorRef}
+                                className="pw-textarea"
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                onScroll={handleEditorScroll}
+                                onMouseEnter={() => { scrollSource.current = 'editor'; }}
+                                placeholder="在此使用 Markdown 格式输入内容..."
+                            />
                         </div>
 
                         {showPreview && (
-                            <div className="pw-pane pw-preview-pane">
+                            <div
+                                className="pw-pane pw-preview-pane"
+                                onScroll={handlePreviewScroll}
+                                onMouseEnter={() => { scrollSource.current = 'preview'; }}
+                            >
                                 <div className="pw-preview" ref={previewRef}>
                                     <div className="pw-doc-meta">
                                         <div className="pw-doc-title-display">{title || '无标题文档'}</div>
