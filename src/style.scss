@@ -191,31 +191,56 @@ body.admin-bar #pw-article-writer-app {
         border-bottom: 1px solid var(--pw-border-color);
         display: flex;
         align-items: center;
-        justify-content: flex-end;
-        /* Actions on right */
+        justify-content: space-between;
         padding: 0 24px;
         background: var(--pw-bg-toolbar);
-        gap: 12px;
 
-        button {
+        .pw-btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             border: 1px solid var(--pw-border-color);
             background: transparent;
             color: var(--pw-text-primary);
-            padding: 6px 16px;
+            padding: 6px 12px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             transition: all 0.2s;
+            height: 32px;
+            text-decoration: none;
+            line-height: 1;
+
+            svg {
+                width: 15px;
+                height: 15px;
+                opacity: 0.8;
+            }
 
             &:hover {
                 background: rgba(0, 0, 0, 0.03);
                 border-color: var(--pw-text-secondary);
             }
 
+            &.active {
+                background: rgba(51, 112, 255, 0.1);
+                border-color: var(--pw-accent-color);
+                color: var(--pw-accent-color);
+
+                svg {
+                    color: var(--pw-accent-color);
+                    opacity: 1;
+                }
+            }
+
             &.primary {
                 background: var(--pw-accent-color);
                 color: #fff;
                 border: none;
+
+                svg {
+                    opacity: 1;
+                }
 
                 &:hover {
                     background: var(--pw-accent-hover);
@@ -462,5 +487,130 @@ body.admin-bar #pw-article-writer-app {
                 }
             }
         }
+    }
+}
+
+/* Settings Sidebar */
+.pw-settings-sidebar {
+    width: 280px;
+    background: var(--pw-bg-body);
+    border-left: 1px solid var(--pw-border-color);
+    overflow-y: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+
+    .pw-settings-section {
+        padding: 20px;
+        border-bottom: 1px solid var(--pw-border-color);
+
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 12px 0;
+            color: var(--pw-text-primary);
+        }
+    }
+
+    .pw-form-group {
+        margin-bottom: 16px;
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--pw-text-secondary);
+            margin-bottom: 6px;
+        }
+    }
+
+    .pw-select,
+    .pw-input,
+    .pw-textarea-small {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--pw-border-color);
+        border-radius: 4px;
+        font-size: 13px;
+        background: var(--pw-bg-body);
+        color: var(--pw-text-primary);
+        outline: none;
+
+        &:focus {
+            border-color: var(--pw-accent-color);
+        }
+    }
+
+    .pw-textarea-small {
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .pw-static-value {
+        font-size: 13px;
+        color: var(--pw-text-primary);
+        font-weight: 500;
+    }
+
+    .pw-checkbox-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .pw-checkbox-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            cursor: pointer;
+
+            input {
+                margin-right: 8px;
+            }
+
+            span {
+                color: var(--pw-text-primary);
+            }
+        }
+
+        .pw-link-btn {
+            font-size: 12px;
+            color: var(--pw-accent-color);
+            text-decoration: none;
+            margin-top: 4px;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .pw-featured-image-placeholder {
+        background: rgba(0, 0, 0, 0.03);
+        border: 1px dashed var(--pw-border-color);
+        border-radius: 6px;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .pw-secondary-btn {
+            background: var(--pw-bg-body);
+            border: 1px solid var(--pw-border-color);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--pw-text-secondary);
+
+            &:hover {
+                color: var(--pw-text-primary);
+                border-color: var(--pw-text-secondary);
+            }
+        }
+    }
+
+    .pw-help-text {
+        font-size: 11px;
+        color: var(--pw-text-secondary);
+        margin-top: 4px;
     }
 }
