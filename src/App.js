@@ -195,9 +195,6 @@ const App = () => {
                                         <span>|</span>
                                         <span>{initialData.date || 'Just now'}</span>
                                     </div>
-                                    <div className="pw-license-bar">
-                                        本文档遵循知识共享署名-非商业性使用-相同方式共享 (CC BY-NC-SA 4.0) 协议
-                                    </div>
                                 </div>
                                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                     {content}

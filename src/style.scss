@@ -348,23 +348,6 @@ body.admin-bar #pw-article-writer-app {
                         gap: 4px;
                     }
                 }
-
-                .pw-license-bar {
-                    margin-top: 16px;
-                    background: var(--pw-callout-bg);
-                    border: 1px solid var(--pw-callout-border);
-                    color: var(--pw-callout-text);
-                    padding: 10px 16px;
-                    border-radius: 6px;
-                    font-size: 13px;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-
-                    &::before {
-                        content: "💡";
-                    }
-                }
             }
 
             /* Markdown Content Styling */
