@@ -62,12 +62,17 @@ class PW_Article_Writer {
         $post_id = isset($_GET['post_id']) ? intval($_GET['post_id']) : 0;
         $content = '';
         $title = '';
+        $author_name = wp_get_current_user()->display_name;
+        $date = date_i18n( get_option( 'date_format' ) );
 
         if ($post_id > 0) {
             $post = get_post($post_id);
             if ($post) {
                 $content = $post->post_content;
                 $title = $post->post_title;
+                $author_id = $post->post_author;
+                $author_name = get_the_author_meta('display_name', $author_id);
+                $date = get_the_modified_date(get_option('date_format'), $post);
             }
         }
 
@@ -77,10 +82,10 @@ class PW_Article_Writer {
             'nonce'  => wp_create_nonce( 'wp_rest' ),
             'content' => $content,
             'title' => $title,
+            'author' => $author_name,
+            'date' => $date,
         ) );
 	}
-
-    public function render_editor_page() {
 }
 
 new PW_Article_Writer();

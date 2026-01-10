@@ -79,8 +79,6 @@ class PW_Article_Writer {
             'title' => $title,
         ) );
 	}
-
-    public function render_editor_page() {
 }
 
 new PW_Article_Writer();
