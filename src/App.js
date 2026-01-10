@@ -19,7 +19,7 @@ const App = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [toc, setToc] = useState([]);
 
-    // Advanced Meta Data (matching Image 4)
+    // Advanced Meta Data
     const [status, setStatus] = useState('draft');
     const [slug, setSlug] = useState('');
     const [authorName, setAuthorName] = useState(initialData.author || '');
@@ -31,6 +31,10 @@ const App = () => {
     const [featuredMediaId, setFeaturedMediaId] = useState(0);
     const [featuredMediaUrl, setFeaturedMediaUrl] = useState('');
     const [excerpt, setExcerpt] = useState('');
+
+    // Add Category State
+    const [isAddingCat, setIsAddingCat] = useState(false);
+    const [newCatName, setNewCatName] = useState('');
 
     const previewRef = useRef(null);
 
@@ -71,7 +75,6 @@ const App = () => {
                     }
                 } else {
                     // Defaults for new post
-                    // Set default category if exists (usually ID 1)
                     setSelectedCategories([1]);
                 }
             } catch (err) {
@@ -100,14 +103,14 @@ const App = () => {
     // Handle Media Upload/Selection
     const openMediaLibrary = () => {
         if (typeof wp === 'undefined' || !wp.media) {
-            alert("WordPress Media Library not available.");
+            alert("无法访问 WordPress 媒体库。");
             return;
         }
 
         const exactFrame = wp.media({
-            title: 'Select Featured Image',
+            title: '选择特色图片',
             library: { type: 'image' },
-            button: { text: 'Set Featured Image' },
+            button: { text: '设置为特色图片' },
             multiple: false
         });
 
@@ -127,7 +130,6 @@ const App = () => {
         const tagIds = [];
 
         for (const name of names) {
-            // Check if exists
             try {
                 const existing = await apiFetch({ path: `/wp/v2/tags?search=${name}` });
                 const exactMatch = existing.find(t => t.name.toLowerCase() === name.toLowerCase());
@@ -144,7 +146,7 @@ const App = () => {
                     tagIds.push(newTag.id);
                 }
             } catch (e) {
-                console.error("Error processing tag: " + name, e);
+                console.error("Tags Error: " + name, e);
             }
         }
         return tagIds;
@@ -183,12 +185,30 @@ const App = () => {
                 window.history.pushState({}, '', newUrl);
             }
 
-            alert(isNew ? 'Published successfully!' : 'Updated successfully!');
+            alert(isNew ? '发布成功！' : '更新成功！');
         } catch (error) {
             console.error(error);
-            alert('Save failed: ' + (error.message || 'Unknown error'));
+            alert('保存失败: ' + (error.message || '未知错误'));
         } finally {
             setIsSaving(false);
+        }
+    };
+
+    // Create Category
+    const handleCreateCategory = async () => {
+        if (!newCatName.trim()) return;
+        try {
+            const newCat = await apiFetch({
+                path: '/wp/v2/categories',
+                method: 'POST',
+                data: { name: newCatName }
+            });
+            setCategories([...categories, newCat]);
+            setSelectedCategories([...selectedCategories, newCat.id]);
+            setNewCatName('');
+            setIsAddingCat(false);
+        } catch (error) {
+            alert('创建分类失败: ' + error.message);
         }
     };
 
@@ -201,7 +221,7 @@ const App = () => {
         }
     };
 
-    // Import/Export Handlers (Same as before)
+    // Import/Export Handlers
     const handleFileUpload = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
@@ -215,7 +235,7 @@ const App = () => {
             const text = await file.text();
             setContent(text);
         } else {
-            alert('Unsupported file type.');
+            alert('不支持的文件类型，请选择 .docx 或 .md 文件');
         }
     };
 
@@ -243,21 +263,21 @@ const App = () => {
 
     return (
         <div id="pw-article-writer-app" style={{ height: '100vh', display: 'flex' }}>
-            {/* Sidebar TOC - Unchanged */}
+            {/* Sidebar TOC */}
             <div className="pw-sidebar">
                 <div className="pw-sidebar-header">
-                    <a href="edit.php" className="pw-back-btn" title="Back">←</a>
-                    <span>Outline</span>
+                    <a href="edit.php" className="pw-back-btn" title="返回 WordPress 后台">←</a>
+                    <span>大纲</span>
                     <div style={{ width: 24 }}></div>
                 </div>
                 <div className="pw-toc">
-                    {toc.length === 0 && <div style={{ padding: '10px', color: 'var(--pw-text-secondary)', fontSize: '12px' }}>No headings found</div>}
+                    {toc.length === 0 && <div style={{ padding: '10px', color: 'var(--pw-text-secondary)', fontSize: '12px' }}>未检测到标题</div>}
                     {toc.map((heading, i) => (
                         <div key={i} className="pw-toc-item" data-level={heading.level}>{heading.text}</div>
                     ))}
                 </div>
                 <div className="pw-theme-toggle" onClick={toggleTheme}>
-                    <span>{theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}</span>
+                    <span>{theme === 'light' ? '🌙 深色模式' : '☀️ 浅色模式'}</span>
                 </div>
             </div>
 
@@ -267,30 +287,30 @@ const App = () => {
                     <div className="pw-toolbar-left" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <label className="pw-btn pw-btn-icon" style={{ cursor: 'pointer', margin: 0 }}>
                             <IconImport />
-                            <span>Import</span>
+                            <span>导入 Word/MD</span>
                             <input type="file" onChange={handleFileUpload} style={{ display: 'none' }} accept=".docx,.md" />
                         </label>
                         <button className="pw-btn pw-btn-icon" onClick={handleExportMD}>
                             <IconExport />
-                            <span>Export MD</span>
+                            <span>导出 MD</span>
                         </button>
                         <button className="pw-btn pw-btn-icon" onClick={handleExportPDF}>
                             <IconPDF />
-                            <span>Export PDF</span>
+                            <span>导出 PDF</span>
                         </button>
                     </div>
 
                     <div className="pw-toolbar-right" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <button className={`pw-btn pw-btn-icon ${showPreview ? 'active' : ''}`} onClick={() => setShowPreview(!showPreview)} title={showPreview ? "Collapse" : "Show"}>
+                        <button className={`pw-btn pw-btn-icon ${showPreview ? 'active' : ''}`} onClick={() => setShowPreview(!showPreview)} title={showPreview ? "关闭预览" : "开启预览"}>
                             <IconPreview />
-                            <span>{showPreview ? 'Preview On' : 'Preview Off'}</span>
+                            <span>{showPreview ? '预览开启' : '预览关闭'}</span>
                         </button>
                         <button className="primary pw-btn-icon" onClick={handleSave} disabled={isSaving}>
                             <IconSave />
-                            <span>{isSaving ? 'Saving...' : 'Publish'}</span>
+                            <span>{isSaving ? '正在保存...' : '发布'}</span>
                         </button>
                         <div style={{ width: '1px', height: '20px', background: 'var(--pw-border-color)', margin: '0 8px' }}></div>
-                        <button className={`pw-btn pw-btn-icon ${showSettings ? 'active' : ''}`} onClick={() => setShowSettings(!showSettings)} title="Settings">
+                        <button className={`pw-btn pw-btn-icon ${showSettings ? 'active' : ''}`} onClick={() => setShowSettings(!showSettings)} title="文章设置">
                             <IconSettings />
                         </button>
                     </div>
@@ -299,15 +319,15 @@ const App = () => {
                 <div className="pw-body-row" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
                     <div className={`pw-content-wrapper ${showPreview ? 'split-view' : 'single-view'}`}>
                         <div className="pw-pane pw-editor-pane">
-                            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="pw-edit-title-input" placeholder="Article Title" />
-                            <textarea className="pw-textarea" value={content} onChange={(e) => setContent(e.target.value)} placeholder="Start writing in Markdown..." />
+                            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="pw-edit-title-input" placeholder="输入文章标题..." />
+                            <textarea className="pw-textarea" value={content} onChange={(e) => setContent(e.target.value)} placeholder="在此使用 Markdown 格式输入内容..." />
                         </div>
 
                         {showPreview && (
                             <div className="pw-pane pw-preview-pane">
                                 <div className="pw-preview" ref={previewRef}>
                                     <div className="pw-doc-meta">
-                                        <div className="pw-doc-title-display">{title || 'Untitled Document'}</div>
+                                        <div className="pw-doc-title-display">{title || '无标题文档'}</div>
                                     </div>
                                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
                                 </div>
@@ -319,42 +339,41 @@ const App = () => {
                         <div className="pw-settings-sidebar">
                             {/* Summary / Status */}
                             <div className="pw-settings-section">
-                                <div className="pw-form-group">
-                                    <label>Status</label>
+                                <h3 className="pw-section-title">文章属性</h3>
+                                <div className="pw-form-row">
+                                    <label>当前状态</label>
                                     <select value={status} onChange={(e) => setStatus(e.target.value)} className="pw-select">
-                                        <option value="draft">Draft (草稿)</option>
-                                        <option value="publish">Public (公开)</option>
-                                        <option value="private">Private (私有)</option>
-                                        <option value="pending">Pending (等待复审)</option>
+                                        <option value="draft">草稿</option>
+                                        <option value="publish">已发布</option>
+                                        <option value="private">私密</option>
+                                        <option value="pending">待审核</option>
                                     </select>
                                 </div>
-                                <div className="pw-info-row" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '8px' }}>
-                                    <span style={{ color: 'var(--pw-text-secondary)' }}>Publish</span>
-                                    <a href="#" style={{ color: 'var(--pw-accent-color)', textDecoration: 'none' }}>Immediately</a>
+                                <div className="pw-info-row">
+                                    <span>发布时间</span>
+                                    <span className="pw-info-val">立即发布</span>
                                 </div>
-                                <div className="pw-info-row" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '8px' }}>
-                                    <span style={{ color: 'var(--pw-text-secondary)' }}>Slug (别名)</span>
-                                    <input type="text" value={slug} onChange={e => setSlug(e.target.value)} style={{ border: 'none', borderBottom: '1px solid var(--pw-border-color)', width: '60px', textAlign: 'right', background: 'transparent', color: 'var(--pw-accent-color)' }} />
+                                <div className="pw-info-row">
+                                    <span>固定链接 (Slug)</span>
+                                    <input type="text" value={slug} onChange={e => setSlug(e.target.value)} className="pw-inline-input" placeholder="自动生成" />
                                 </div>
-                                <div className="pw-info-row" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '8px' }}>
-                                    <span style={{ color: 'var(--pw-text-secondary)' }}>Author</span>
-                                    <a href="#" style={{ color: 'var(--pw-accent-color)', textDecoration: 'none' }}>{authorName || 'User'}</a>
+                                <div className="pw-info-row">
+                                    <span>作者</span>
+                                    <span className="pw-info-val author">{authorName}</span>
                                 </div>
-                                <div className="pw-info-row" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '8px' }}>
-                                    <span style={{ color: 'var(--pw-text-secondary)' }}>Discussion</span>
-                                    <div style={{ display: 'flex', gap: '5px' }}>
-                                        <select value={commentStatus} onChange={e => setCommentStatus(e.target.value)} style={{ border: 'none', color: 'var(--pw-accent-color)', background: 'transparent', fontSize: '13px', cursor: 'pointer' }}>
-                                            <option value="open">Open</option>
-                                            <option value="closed">Closed</option>
-                                        </select>
-                                    </div>
+                                <div className="pw-info-row">
+                                    <span>评论权限</span>
+                                    <select value={commentStatus} onChange={e => setCommentStatus(e.target.value)} className="pw-inline-select">
+                                        <option value="open">开启</option>
+                                        <option value="closed">关闭</option>
+                                    </select>
                                 </div>
                             </div>
 
                             {/* Categories */}
                             <div className="pw-settings-section">
-                                <h3>Classification</h3>
-                                <div className="pw-checkbox-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                                <h3 className="pw-section-title">分类目录</h3>
+                                <div className="pw-checkbox-list">
                                     {categories.map(cat => (
                                         <label key={cat.id} className="pw-checkbox-item">
                                             <input
@@ -365,48 +384,62 @@ const App = () => {
                                             <span>{cat.name}</span>
                                         </label>
                                     ))}
-                                    {categories.length === 0 && <span style={{ fontSize: '12px', color: '#999' }}>Loading categories...</span>}
-                                    <a href="#" className="pw-link-btn" onClick={(e) => e.preventDefault()}>+ Add Category</a>
+                                    {categories.length === 0 && <span style={{ fontSize: '12px', color: '#999' }}>加载分类中...</span>}
                                 </div>
+
+                                {isAddingCat ? (
+                                    <div className="pw-add-cat-row">
+                                        <input
+                                            type="text"
+                                            value={newCatName}
+                                            onChange={(e) => setNewCatName(e.target.value)}
+                                            placeholder="新分类名称"
+                                            className="pw-input-small"
+                                        />
+                                        <button onClick={handleCreateCategory} className="pw-btn-small confirm">确定</button>
+                                        <button onClick={() => setIsAddingCat(false)} className="pw-btn-small cancel">取消</button>
+                                    </div>
+                                ) : (
+                                    <a href="#" className="pw-link-btn" onClick={(e) => { e.preventDefault(); setIsAddingCat(true); }}>+ 添加新分类</a>
+                                )}
                             </div>
 
                             {/* Tags */}
                             <div className="pw-settings-section">
-                                <h3>Tags</h3>
+                                <h3 className="pw-section-title">标签</h3>
                                 <div className="pw-form-group">
-                                    <label>Add Tags</label>
                                     <input
                                         type="text"
                                         className="pw-input"
-                                        placeholder="Separate with commas"
+                                        placeholder="输入标签，用逗号分隔"
                                         value={tagsInput}
                                         onChange={(e) => setTagsInput(e.target.value)}
                                     />
-                                    <p className="pw-help-text">Separate tags with commas.</p>
+                                    <p className="pw-help-text">例如：教程, React, WordPress</p>
                                 </div>
                             </div>
 
                             {/* Featured Image */}
                             <div className="pw-settings-section">
-                                <h3>Featured Image</h3>
+                                <h3 className="pw-section-title">特色图片</h3>
                                 {featuredMediaUrl ? (
-                                    <div style={{ marginBottom: '10px' }}>
-                                        <img src={featuredMediaUrl} alt="Featured" style={{ width: '100%', height: 'auto', borderRadius: '4px', border: '1px solid var(--pw-border-color)' }} />
-                                        <button className="pw-secondary-btn" onClick={() => { setFeaturedMediaId(0); setFeaturedMediaUrl(''); }} style={{ marginTop: '8px', width: '100%' }}>Remove Featured Image</button>
+                                    <div className="pw-featured-image-preview">
+                                        <img src={featuredMediaUrl} alt="Featured" />
+                                        <button className="pw-remove-img-btn" onClick={() => { setFeaturedMediaId(0); setFeaturedMediaUrl(''); }}>移除图片</button>
                                     </div>
                                 ) : (
                                     <div className="pw-featured-image-placeholder">
-                                        <button className="pw-secondary-btn" onClick={openMediaLibrary}>Set Featured Image</button>
+                                        <button className="pw-secondary-btn" onClick={openMediaLibrary}>设置特色图片</button>
                                     </div>
                                 )}
                             </div>
 
                             {/* Excerpt */}
                             <div className="pw-settings-section">
-                                <h3>Excerpt</h3>
+                                <h3 className="pw-section-title">摘要</h3>
                                 <textarea
                                     className="pw-textarea-small"
-                                    placeholder="Write an excerpt (optional)..."
+                                    placeholder="在此输入文章摘要（可选）..."
                                     rows={3}
                                     value={excerpt}
                                     onChange={(e) => setExcerpt(e.target.value)}

@@ -505,9 +505,9 @@ body.admin-bar #pw-article-writer-app {
     }
 }
 
-/* Settings Sidebar */
+/* Settings Sidebar Improved */
 .pw-settings-sidebar {
-    width: 280px;
+    width: 300px;
     background: var(--pw-bg-body);
     border-left: 1px solid var(--pw-border-color);
     overflow-y: auto;
@@ -516,25 +516,73 @@ body.admin-bar #pw-article-writer-app {
     flex-direction: column;
 
     .pw-settings-section {
-        padding: 20px;
+        padding: 20px 24px;
         border-bottom: 1px solid var(--pw-border-color);
 
-        h3 {
+        .pw-section-title {
             font-size: 14px;
             font-weight: 600;
-            margin: 0 0 12px 0;
+            margin: 0 0 16px 0;
             color: var(--pw-text-primary);
         }
     }
 
-    .pw-form-group {
-        margin-bottom: 16px;
+    .pw-form-row {
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
 
         label {
-            display: block;
             font-size: 12px;
             color: var(--pw-text-secondary);
-            margin-bottom: 6px;
+        }
+    }
+
+    .pw-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: var(--pw-text-secondary);
+        height: 24px;
+
+        .pw-info-val {
+            color: var(--pw-text-primary);
+
+            &.author {
+                color: var(--pw-accent-color);
+                font-weight: 500;
+            }
+        }
+
+        .pw-inline-input {
+            border: none;
+            border-bottom: 1px solid transparent;
+            text-align: right;
+            width: 120px;
+            background: transparent;
+            color: var(--pw-text-primary);
+            font-size: 13px;
+            padding: 0;
+            transition: border-color 0.2s;
+
+            &:focus {
+                outline: none;
+                border-bottom-color: var(--pw-accent-color);
+            }
+        }
+
+        .pw-inline-select {
+            border: none;
+            background: transparent;
+            color: var(--pw-accent-color);
+            cursor: pointer;
+            font-size: 13px;
+            text-align: right;
+            padding-right: 0;
+            outline: none;
         }
     }
 
@@ -549,6 +597,7 @@ body.admin-bar #pw-article-writer-app {
         background: var(--pw-bg-body);
         color: var(--pw-text-primary);
         outline: none;
+        transition: border-color 0.2s;
 
         &:focus {
             border-color: var(--pw-accent-color);
@@ -560,65 +609,142 @@ body.admin-bar #pw-article-writer-app {
         font-family: inherit;
     }
 
-    .pw-static-value {
-        font-size: 13px;
-        color: var(--pw-text-primary);
-        font-weight: 500;
-    }
-
     .pw-checkbox-list {
         display: flex;
         flex-direction: column;
         gap: 8px;
+        max-height: 220px;
+        overflow-y: auto;
 
         .pw-checkbox-item {
             display: flex;
             align-items: center;
             font-size: 13px;
             cursor: pointer;
+            user-select: none;
 
             input {
                 margin-right: 8px;
+                cursor: pointer;
             }
 
             span {
                 color: var(--pw-text-primary);
             }
+
+            &:hover span {
+                color: var(--pw-accent-color);
+            }
+        }
+    }
+
+    .pw-link-btn {
+        display: inline-block;
+        font-size: 12px;
+        color: var(--pw-accent-color);
+        text-decoration: none;
+        margin-top: 8px;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    /* Add Category Row */
+    .pw-add-cat-row {
+        margin-top: 8px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+
+        .pw-input-small {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid var(--pw-border-color);
+            border-radius: 4px;
+            font-size: 12px;
+            background: var(--pw-bg-body);
+            color: var(--pw-text-primary);
         }
 
-        .pw-link-btn {
+        .pw-btn-small {
+            padding: 4px 10px;
+            border: 1px solid var(--pw-border-color);
+            border-radius: 4px;
             font-size: 12px;
-            color: var(--pw-accent-color);
-            text-decoration: none;
-            margin-top: 4px;
+            background: var(--pw-bg-body);
+            cursor: pointer;
+
+            &.confirm {
+                background: var(--pw-accent-color);
+                color: #fff;
+                border-color: var(--pw-accent-color);
+            }
+
+            &.cancel {
+                color: var(--pw-text-secondary);
+
+                &:hover {
+                    color: var(--pw-text-primary);
+                }
+            }
+        }
+    }
+
+    .pw-featured-image-preview {
+        img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid var(--pw-border-color);
+            margin-bottom: 8px;
+        }
+
+        .pw-remove-img-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--pw-border-color);
+            color: #ff4d4f;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
 
             &:hover {
-                text-decoration: underline;
+                background: #fff1f0;
+                border-color: #ffccc7;
             }
         }
     }
 
     .pw-featured-image-placeholder {
-        background: rgba(0, 0, 0, 0.03);
+        background: rgba(0, 0, 0, 0.02);
         border: 1px dashed var(--pw-border-color);
         border-radius: 6px;
-        height: 120px;
+        height: 140px;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: all 0.2s;
+
+        &:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: var(--pw-accent-color);
+        }
 
         .pw-secondary-btn {
             background: var(--pw-bg-body);
             border: 1px solid var(--pw-border-color);
-            padding: 6px 12px;
+            padding: 6px 16px;
             border-radius: 4px;
             font-size: 12px;
             cursor: pointer;
             color: var(--pw-text-secondary);
 
             &:hover {
-                color: var(--pw-text-primary);
-                border-color: var(--pw-text-secondary);
+                color: var(--pw-accent-color);
+                border-color: var(--pw-accent-color);
             }
         }
     }
@@ -626,6 +752,6 @@ body.admin-bar #pw-article-writer-app {
     .pw-help-text {
         font-size: 11px;
         color: var(--pw-text-secondary);
-        margin-top: 4px;
+        margin-top: 6px;
     }
 }
