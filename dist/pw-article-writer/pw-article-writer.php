@@ -33,7 +33,7 @@ class PW_Article_Writer {
     }
     
     public function render_editor_page() {
-        echo '<div id="pw-article-writer-app"></div>';
+        echo '<div id="pw-article-writer-root"></div>';
     }
 
 	public function enqueue_assets( $hook ) {
@@ -54,7 +54,7 @@ class PW_Article_Writer {
 
 		wp_enqueue_style(
 			'pw-article-writer-css',
-			plugins_url( 'build/index.css', __FILE__ ),
+			plugins_url( 'build/style-index.css', __FILE__ ),
 			array(),
 			$asset_file['version']
 		);
