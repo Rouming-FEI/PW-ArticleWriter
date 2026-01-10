@@ -1,0 +1,102 @@
+$primary-color: #3370ff;
+$text-color: #1f2329;
+$bg-color: #fff;
+$toolbar-height: 48px;
+
+#pw-article-writer-app {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    color: $text-color;
+    background: $bg-color;
+    border: 1px solid #dee0e3;
+    border-radius: 8px;
+    margin-top: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+
+    .pw-toolbar {
+        height: $toolbar-height;
+        border-bottom: 1px solid #dee0e3;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        background: #fcfcfd;
+        border-radius: 8px 8px 0 0;
+        gap: 12px;
+
+        button {
+            background: transparent;
+            border: 1px solid #dee0e3;
+            border-radius: 4px;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: $text-color;
+            transition: all 0.2s;
+
+            &:hover {
+                background: #f0f1f3;
+                border-color: $text-color;
+            }
+
+            &.primary {
+                background: $primary-color;
+                color: #fff;
+                border-color: $primary-color;
+
+                &:hover {
+                    background: darken($primary-color, 10%);
+                }
+            }
+        }
+    }
+
+    .pw-editor-container {
+        flex: 1;
+        display: flex;
+        position: relative;
+        min-height: 600px;
+
+        .pw-textarea {
+            flex: 1;
+            padding: 24px;
+            border: none;
+            resize: none;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.6;
+            color: $text-color;
+            font-family: 'Consolas', 'Monaco', monospace; // Markdown feel, or sans-serif for rich text
+            background: $bg-color;
+        }
+
+        .pw-preview {
+            flex: 1;
+            padding: 24px;
+            border-left: 1px solid #dee0e3;
+            background: #fcfcfd;
+            overflow-y: auto;
+
+            h1,
+            h2,
+            h3 {
+                margin-top: 0;
+            }
+
+            img {
+                max-width: 100%;
+            }
+        }
+    }
+
+    // Status Bar
+    .pw-statusbar {
+        padding: 8px 16px;
+        border-top: 1px solid #dee0e3;
+        font-size: 12px;
+        color: #8f959e;
+        display: flex;
+        justify-content: space-between;
+    }
+}

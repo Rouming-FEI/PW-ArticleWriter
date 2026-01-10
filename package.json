@@ -1,0 +1,35 @@
+{
+    "name": "pw-article-writer",
+    "version": "1.0.0",
+    "description": "PressWord Article Writer - A Feishu-like Markdown editor for WordPress",
+    "author": "User",
+    "license": "GPL-2.0-or-later",
+    "main": "build/index.js",
+    "scripts": {
+        "build": "wp-scripts build",
+        "start": "wp-scripts start",
+        "format": "wp-scripts format",
+        "lint:css": "wp-scripts lint-style",
+        "lint:js": "wp-scripts lint-js",
+        "packages-update": "wp-scripts packages-update"
+    },
+    "dependencies": {
+        "@wordpress/api-fetch": "^6.0.0",
+        "@wordpress/components": "^25.0.0",
+        "@wordpress/element": "^5.0.0",
+        "@wordpress/i18n": "^4.0.0",
+        "jspdf": "^2.5.1",
+        "mammoth": "^1.6.0",
+        "html2canvas": "^1.4.1",
+        "react": "^18.0.0",
+        "react-dom": "^18.0.0",
+        "react-markdown": "^9.0.0",
+        "remark-gfm": "^4.0.0",
+        "turndown": "^7.1.2",
+        "classnames": "^2.3.0"
+    },
+    "devDependencies": {
+        "@wordpress/scripts": "^26.0.0",
+        "sass": "^1.69.0"
+    }
+}
