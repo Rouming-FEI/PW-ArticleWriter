@@ -925,3 +925,79 @@ body.admin-bar #pw-article-writer-app {
         }
     }
 }
+
+/* Mobile/Responsive Adjustments */
+@media screen and (max-width: 782px) {
+    #pw-article-writer-app {
+        flex-direction: column;
+    }
+
+    .pw-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 50px;
+        /* Minimized header mostly on mobile start */
+        overflow-y: hidden;
+        border-right: none;
+        border-bottom: 1px solid var(--pw-border-color);
+        transition: max-height 0.3s;
+
+        /* Optional: Expand on hover/click if we could, but CSS only... maybe just show limited TOC */
+        /* Let's actually give it a fixed small height with horizontal scroll or just Stack it */
+        /* The horizontal scroll idea for TOC is good for mobile */
+    }
+
+    .pw-sidebar .pw-sidebar-header {
+        border-bottom: none;
+    }
+
+    .pw-sidebar .pw-toc {
+        display: none;
+        /* Hide TOC on mobile for now to save space, unless requested. 
+                          The user complaint is about Editor not showing. 
+                          Prioritize Editor. */
+    }
+
+    /* Show TOC only if we had a toggle. 
+       Since we don't, we can maybe float it? 
+       For now, 'display: none' solves the visual obstruction. 
+       If the user Wants TOC on mobile, they will ask. 
+       The screenshot showed "Input cut off", implying Viewport was full.
+    */
+
+    .pw-main {
+        width: 100%;
+        height: auto;
+        flex: 1;
+        overflow: hidden;
+        /* Main scroll is inside pw-pane */
+    }
+
+    .pw-main .pw-content-wrapper .pw-pane {
+        padding: 20px 16px;
+    }
+
+    .pw-main .pw-content-wrapper.split-view {
+        flex-direction: column;
+    }
+
+    .pw-main .pw-content-wrapper.split-view .pw-pane {
+        max-width: 100%;
+        height: 50%;
+        border-right: none;
+        border-bottom: 1px solid var(--pw-border-color);
+    }
+
+    /* Fix Title Input width on mobile */
+    .pw-main .pw-edit-title-input {
+        font-size: 24px;
+        /* Smaller font for mobile */
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Ensure box-sizing is handled correctly */
+#pw-article-writer-app * {
+    box-sizing: border-box;
+}
