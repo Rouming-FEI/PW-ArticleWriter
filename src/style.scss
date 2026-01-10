@@ -321,12 +321,20 @@ body.admin-bar #pw-article-writer-app {
             border: none;
             resize: none;
             outline: none;
+            box-shadow: none;
+            /* Remove any potential box shadow */
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: 16px;
             line-height: 1.8;
             color: var(--pw-text-primary);
             background: transparent;
             margin-top: 20px;
+
+            &:focus {
+                outline: none;
+                border: none;
+                box-shadow: none;
+            }
         }
 
         /* Edit Mode Title */
@@ -338,9 +346,19 @@ body.admin-bar #pw-article-writer-app {
             background: transparent;
             color: var(--pw-text-primary);
             outline: none;
+            box-shadow: none;
+            /* Remove any potential box shadow */
             margin-bottom: 10px;
             border-bottom: 1px solid var(--pw-border-color);
             padding-bottom: 10px;
+
+            &:focus {
+                outline: none;
+                border: none;
+                border-bottom: 1px solid var(--pw-border-color);
+                /* Keep bottom border only */
+                box-shadow: none;
+            }
         }
 
         .pw-preview {
@@ -558,19 +576,25 @@ body.admin-bar #pw-article-writer-app {
         }
 
         .pw-inline-input {
-            border: none;
-            border-bottom: 1px solid transparent;
+            border: 1px solid transparent;
             text-align: right;
-            width: 120px;
-            background: transparent;
+            width: 140px;
+            background: rgba(0, 0, 0, 0.02);
             color: var(--pw-text-primary);
             font-size: 13px;
-            padding: 0;
-            transition: border-color 0.2s;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+
+            &:hover {
+                background: rgba(0, 0, 0, 0.04);
+            }
 
             &:focus {
                 outline: none;
-                border-bottom-color: var(--pw-accent-color);
+                background: var(--pw-bg-body);
+                border-color: var(--pw-accent-color);
+                box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
             }
         }
 

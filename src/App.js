@@ -240,6 +240,11 @@ const App = () => {
     const handleFileUpload = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
+
+        // Set Title from Filename
+        const fileNameNoExt = file.name.replace(/\.[^/.]+$/, "");
+        setTitle(fileNameNoExt);
+
         if (file.name.endsWith('.docx')) {
             const arrayBuffer = await file.arrayBuffer();
             const result = await mammoth.convertToHtml({ arrayBuffer });
@@ -256,11 +261,19 @@ const App = () => {
 
     // Export PDF
     const handleExportPDF = () => {
-        if (!previewRef.current) return;
+        if (!showPreview || !previewRef.current) {
+            alert('请先开启预览以导出 PDF');
+            return;
+        }
         const doc = new jsPDF();
         doc.html(previewRef.current, {
-            callback: function (doc) { doc.save('document.pdf'); },
-            x: 10, y: 10, width: 190, windowWidth: 800
+            callback: function (doc) {
+                doc.save((title || 'document') + '.pdf');
+            },
+            x: 10,
+            y: 10,
+            width: 190,
+            windowWidth: 800
         });
     };
 
@@ -269,7 +282,7 @@ const App = () => {
         const element = document.createElement('a');
         const file = new Blob([content], { type: 'text/markdown' });
         element.href = URL.createObjectURL(file);
-        element.download = 'document.md';
+        element.download = (title || 'document') + '.md';
         document.body.appendChild(element);
         element.click();
     };
