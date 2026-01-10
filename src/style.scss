@@ -347,12 +347,17 @@ body.admin-bar #pw-article-writer-app {
 
         .pw-textarea {
             width: 100%;
-            height: calc(100% - 140px);
-            /* Leave room for header */
+            min-height: 60vh;
+            /* Ensure at least some height */
+            height: auto;
+            /* Allow growth */
+            /* Leave room for header removed - now auto height */
             border: none;
             resize: none;
             outline: none;
             box-shadow: none;
+            overflow-y: hidden;
+            /* Hide internal scrollbar, use parent's */
             /* Remove any potential box shadow */
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: 16px;

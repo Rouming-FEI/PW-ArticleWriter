@@ -44,7 +44,16 @@ const App = () => {
 
     const previewRef = useRef(null);
     const editorRef = useRef(null);
+    const editorPaneRef = useRef(null);
     const scrollSource = useRef(null); // 'editor' or 'preview'
+
+    // Auto-resize Textarea
+    useEffect(() => {
+        if (editorRef.current) {
+            editorRef.current.style.height = 'auto';
+            editorRef.current.style.height = editorRef.current.scrollHeight + 'px';
+        }
+    }, [content, showPreview]);
 
     // Apply theme
     useEffect(() => {
@@ -133,17 +142,22 @@ const App = () => {
 
     // Scroll to Heading
     const scrollToHeading = (index, heading) => {
-        // Scroll Editor
-        if (editorRef.current) {
+        // Scroll Editor Pane
+        if (editorRef.current && editorPaneRef.current) {
             const textarea = editorRef.current;
-            const pos = heading.charIndex;
+            const pane = editorPaneRef.current;
+
+            // Focus textarea to be sure
             textarea.focus();
-            textarea.setSelectionRange(pos, pos);
-            textarea.blur();
-            textarea.focus();
-            // Force scrollTop update
+            textarea.setSelectionRange(heading.charIndex, heading.charIndex);
+
+            // Calculate position in Pane
+            // Textarea Top offset + Estimation based on lines
+            const textareaTop = textarea.offsetTop;
             const lineHeight = 16 * 1.8;
-            textarea.scrollTop = heading.lineIndex * lineHeight;
+            const targetTop = textareaTop + (heading.lineIndex * lineHeight);
+
+            pane.scrollTop = targetTop;
         }
 
         // Scroll Preview
@@ -520,15 +534,18 @@ const App = () => {
 
                 <div className="pw-body-row" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
                     <div className={`pw-content-wrapper ${showPreview ? 'split-view' : 'single-view'}`}>
-                        <div className="pw-pane pw-editor-pane">
+                        <div
+                            className="pw-pane pw-editor-pane"
+                            ref={editorPaneRef}
+                            onScroll={handleEditorScroll}
+                            onMouseEnter={() => { scrollSource.current = 'editor'; }}
+                        >
                             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="pw-edit-title-input" placeholder="输入文章标题..." />
                             <textarea
                                 ref={editorRef}
                                 className="pw-textarea"
                                 value={content}
                                 onChange={(e) => setContent(e.target.value)}
-                                onScroll={handleEditorScroll}
-                                onMouseEnter={() => { scrollSource.current = 'editor'; }}
                                 placeholder="在此使用 Markdown 格式输入内容..."
                             />
                         </div>
