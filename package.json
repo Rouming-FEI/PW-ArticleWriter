@@ -18,15 +18,16 @@
         "@wordpress/components": "^25.0.0",
         "@wordpress/element": "^5.0.0",
         "@wordpress/i18n": "^4.0.0",
+        "classnames": "^2.3.0",
+        "html2canvas": "^1.4.1",
         "jspdf": "^2.5.1",
         "mammoth": "^1.6.0",
-        "html2canvas": "^1.4.1",
         "react": "^18.0.0",
         "react-dom": "^18.0.0",
         "react-markdown": "^9.0.0",
+        "react-syntax-highlighter": "^16.1.0",
         "remark-gfm": "^4.0.0",
-        "turndown": "^7.1.2",
-        "classnames": "^2.3.0"
+        "turndown": "^7.1.2"
     },
     "devDependencies": {
         "@wordpress/scripts": "^26.0.0",

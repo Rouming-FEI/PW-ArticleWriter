@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import TurndownService from 'turndown';
 import mammoth from 'mammoth';
 import { jsPDF } from 'jspdf';
@@ -329,7 +331,29 @@ const App = () => {
                                     <div className="pw-doc-meta">
                                         <div className="pw-doc-title-display">{title || '无标题文档'}</div>
                                     </div>
-                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+                                    <ReactMarkdown
+                                        remarkPlugins={[remarkGfm]}
+                                        components={{
+                                            code({ node, inline, className, children, ...props }) {
+                                                const match = /language-(\w+)/.exec(className || '')
+                                                return !inline && match ? (
+                                                    <SyntaxHighlighter
+                                                        {...props}
+                                                        children={String(children).replace(/\n$/, '')}
+                                                        style={oneDark}
+                                                        language={match[1]}
+                                                        PreTag="div"
+                                                    />
+                                                ) : (
+                                                    <code className={className} {...props}>
+                                                        {children}
+                                                    </code>
+                                                )
+                                            }
+                                        }}
+                                    >
+                                        {content}
+                                    </ReactMarkdown>
                                 </div>
                             </div>
                         )}
