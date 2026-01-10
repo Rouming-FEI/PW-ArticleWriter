@@ -44,6 +44,8 @@ class PW_Article_Writer {
 
 		$asset_file = include( plugin_dir_path( __FILE__ ) . 'build/index.asset.php' );
 
+        wp_enqueue_media(); // Enqueue WordPress Media Library
+
 		wp_enqueue_script(
 			'pw-article-writer',
 			plugins_url( 'build/index.js', __FILE__ ),

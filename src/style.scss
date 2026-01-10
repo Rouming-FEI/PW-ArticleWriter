@@ -198,23 +198,38 @@ body.admin-bar #pw-article-writer-app {
         .pw-btn-icon {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            /* Center content */
             gap: 6px;
             border: 1px solid var(--pw-border-color);
             background: transparent;
             color: var(--pw-text-primary);
-            padding: 6px 12px;
+            padding: 0 12px;
+            /* Horizontal padding only, height set directly */
             border-radius: 6px;
             cursor: pointer;
             font-size: 13px;
             transition: all 0.2s;
             height: 32px;
+            /* Fixed height for consistency */
             text-decoration: none;
             line-height: 1;
+            box-sizing: border-box;
+            /* Ensure border integration */
 
             svg {
                 width: 15px;
                 height: 15px;
                 opacity: 0.8;
+                flex-shrink: 0;
+                /* Prevent icon squish */
+            }
+
+            span {
+                display: flex;
+                /* Better text alignment */
+                align-items: center;
+                height: 100%;
             }
 
             &:hover {
