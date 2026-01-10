@@ -5,9 +5,8 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import TurndownService from 'turndown';
 import mammoth from 'mammoth';
-import { jsPDF } from 'jspdf';
 import apiFetch from '@wordpress/api-fetch';
-import { IconImport, IconExport, IconPDF, IconPreview, IconSave, IconSettings } from './components/Icons';
+import { IconImport, IconExport, IconPreview, IconSave, IconSettings } from './components/Icons';
 
 const App = () => {
     // Basic Data
@@ -259,24 +258,6 @@ const App = () => {
         }
     };
 
-    // Export PDF
-    const handleExportPDF = () => {
-        if (!showPreview || !previewRef.current) {
-            alert('请先开启预览以导出 PDF');
-            return;
-        }
-        const doc = new jsPDF();
-        doc.html(previewRef.current, {
-            callback: function (doc) {
-                doc.save((title || 'document') + '.pdf');
-            },
-            x: 10,
-            y: 10,
-            width: 190,
-            windowWidth: 800
-        });
-    };
-
     // Export MD
     const handleExportMD = () => {
         const element = document.createElement('a');
@@ -322,10 +303,6 @@ const App = () => {
                             <IconExport />
                             <span>导出 MD</span>
                         </button>
-                        <button className="pw-btn pw-btn-icon" onClick={handleExportPDF}>
-                            <IconPDF />
-                            <span>导出 PDF</span>
-                        </button>
                     </div>
 
                     <div className="pw-toolbar-right" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -362,15 +339,27 @@ const App = () => {
                                         components={{
                                             code({ node, inline, className, children, ...props }) {
                                                 const match = /language-(\w+)/.exec(className || '')
-                                                return !inline && match ? (
-                                                    <SyntaxHighlighter
-                                                        {...props}
-                                                        children={String(children).replace(/\n$/, '')}
-                                                        style={oneDark}
-                                                        language={match[1]}
-                                                        PreTag="div"
-                                                    />
-                                                ) : (
+                                                const isBlock = !inline;
+
+                                                if (isBlock) {
+                                                    return (
+                                                        <SyntaxHighlighter
+                                                            {...props}
+                                                            children={String(children).replace(/\n$/, '')}
+                                                            style={oneDark}
+                                                            language={match ? match[1] : 'text'}
+                                                            PreTag="div"
+                                                            showLineNumbers={true}
+                                                            customStyle={{
+                                                                margin: '1em 0',
+                                                                borderRadius: '6px',
+                                                                fontSize: '13px'
+                                                            }}
+                                                        />
+                                                    );
+                                                }
+
+                                                return (
                                                     <code className={className} {...props}>
                                                         {children}
                                                     </code>
