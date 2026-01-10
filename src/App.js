@@ -96,14 +96,19 @@ const App = () => {
 
     // Generate TOC
     useEffect(() => {
-        const lines = content.split('\n');
+        if (!content) {
+            setToc([]);
+            return;
+        }
+        const lines = content.split(/\r?\n/);
         const headings = [];
-        lines.forEach((line, index) => {
-            const match = line.match(/^(#{1,6})\s+(.*)$/);
+        lines.forEach((line) => {
+            // Trim leading spaces to be robust
+            const match = line.trimStart().match(/^(#{1,6})\s+(.*)$/);
             if (match) {
                 headings.push({
                     level: match[1].length,
-                    text: match[2]
+                    text: match[2].trim()
                 });
             }
         });
@@ -247,7 +252,10 @@ const App = () => {
         if (file.name.endsWith('.docx')) {
             const arrayBuffer = await file.arrayBuffer();
             const result = await mammoth.convertToHtml({ arrayBuffer });
-            const turndownService = new TurndownService();
+            const turndownService = new TurndownService({
+                headingStyle: 'atx',
+                codeBlockStyle: 'fenced'
+            });
             const markdown = turndownService.turndown(result.value);
             setContent(markdown);
         } else if (file.name.endsWith('.md')) {
