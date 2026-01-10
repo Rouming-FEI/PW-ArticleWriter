@@ -27,6 +27,7 @@
         "react-markdown": "^9.0.0",
         "react-syntax-highlighter": "^16.1.0",
         "remark-gfm": "^4.0.0",
+        "remark-slug": "^7.0.1",
         "turndown": "^7.1.2"
     },
     "devDependencies": {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkSlug from 'remark-slug';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import TurndownService from 'turndown';
@@ -102,44 +103,132 @@ const App = () => {
             setToc([]);
             return;
         }
-        const lines = content.split(/\r?\n/);
+
         const headings = [];
+        let charIndex = 0;
+        const lines = content.split(/\r?\n/);
+
         lines.forEach((line, index) => {
+            const currentLineLength = line.length + 1; // +1 for newline
+
             // Trim leading spaces to be robust
             const match = line.trimStart().match(/^(#{1,6})\s+(.*)$/);
             if (match) {
+                const level = match[1].length;
+                const text = match[2].trim();
+                const slug = text.toLowerCase().replace(/[^\w\u4e00-\u9fa5\s-]/g, '').replace(/\s+/g, '-');
+
                 headings.push({
-                    level: match[1].length,
-                    text: match[2].trim(),
-                    lineIndex: index
+                    level: level,
+                    text: text,
+                    slug: slug,
+                    lineIndex: index,
+                    charIndex: charIndex
                 });
             }
+            charIndex += currentLineLength;
         });
         setToc(headings);
     }, [content]);
 
     // Scroll to Heading
-    const scrollToHeading = (index, lineIndex) => {
-        // ... (existing code, relying on refs)
+    const scrollToHeading = (index, heading) => {
+        // Scroll Editor
+        if (editorRef.current) {
+            const textarea = editorRef.current;
+            const pos = heading.charIndex;
+            textarea.focus();
+            textarea.setSelectionRange(pos, pos);
+            textarea.blur();
+            textarea.focus();
+            // Force scrollTop update
+            const lineHeight = 16 * 1.8;
+            textarea.scrollTop = heading.lineIndex * lineHeight;
+        }
+
+        // Scroll Preview
+        if (showPreview && previewRef.current) {
+            // Try matching by generated slug or text content
+            const headingsElements = previewRef.current.querySelectorAll(`h${heading.level}`);
+            let target = null;
+
+            // Try to find exact text match
+            for (const el of headingsElements) {
+                if (el.innerText === heading.text) {
+                    target = el;
+                    break;
+                }
+            }
+
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
     };
 
-    // Sync Scroll Handlers
+    // Sync Scroll Handlers (Content-based)
     const handleEditorScroll = (e) => {
         if (scrollSource.current === 'preview') return;
 
         const editor = e.target;
-        // The preview pane container is the parent of the preview content div
         const previewPane = previewRef.current ? previewRef.current.parentElement : null;
 
-        if (editor && previewPane) {
-            // Check if scrollable
-            const editorScrollable = editor.scrollHeight - editor.clientHeight;
-            const previewScrollable = previewPane.scrollHeight - previewPane.clientHeight;
+        if (editor && previewPane && toc.length > 0) {
+            const scrollTop = editor.scrollTop;
+            const scrollHeight = editor.scrollHeight;
 
-            if (editorScrollable > 0 && previewScrollable > 0) {
-                const percentage = editor.scrollTop / editorScrollable;
-                previewPane.scrollTop = percentage * previewScrollable;
+            // Estimate current char pos
+            const estimatedChar = (scrollTop / scrollHeight) * content.length;
+
+            // Find surrounding headings
+            let prevHeading = null;
+            let nextHeading = null;
+
+            for (let i = 0; i < toc.length; i++) {
+                if (toc[i].charIndex <= estimatedChar) {
+                    prevHeading = toc[i];
+                } else if (toc[i].charIndex > estimatedChar) {
+                    nextHeading = toc[i];
+                    break;
+                }
             }
+
+            if (prevHeading) {
+                const findEl = (h) => {
+                    const els = previewRef.current.querySelectorAll(`h${h.level}`);
+                    for (let ex of els) if (ex.innerText === h.text) return ex;
+                    return null;
+                };
+
+                const prevEl = findEl(prevHeading);
+                if (prevEl) {
+                    const prevTop = prevEl.offsetTop;
+                    let nextTop = previewPane.scrollHeight;
+                    let prevChar = prevHeading.charIndex;
+                    let nextChar = content.length; // Default end
+
+                    if (nextHeading) {
+                        const nextEl = findEl(nextHeading);
+                        if (nextEl) {
+                            nextTop = nextEl.offsetTop;
+                            nextChar = nextHeading.charIndex;
+                        }
+                    }
+
+                    const range = nextChar - prevChar;
+                    const progress = range > 0 ? (estimatedChar - prevChar) / range : 0;
+                    const targetScroll = prevTop + (progress * (nextTop - prevTop)) - 20;
+
+                    previewPane.scrollTop = targetScroll;
+                    return;
+                }
+            }
+        }
+
+        // Fallback
+        if (editor && previewPane) {
+            const p = editor.scrollTop / (editor.scrollHeight - editor.clientHeight);
+            previewPane.scrollTop = p * (previewPane.scrollHeight - previewPane.clientHeight);
         }
     };
 
@@ -147,16 +236,64 @@ const App = () => {
         if (scrollSource.current === 'editor') return;
 
         const previewPane = e.target;
-        const editor = editorRef.current;
+        const editor = editorRef.current; // access ref directly
 
-        if (editor && previewPane) {
-            const editorScrollable = editor.scrollHeight - editor.clientHeight;
-            const previewScrollable = previewPane.scrollHeight - previewPane.clientHeight;
+        if (editor && previewPane && toc.length > 0) {
+            const scrollTop = previewPane.scrollTop;
 
-            if (editorScrollable > 0 && previewScrollable > 0) {
-                const percentage = previewPane.scrollTop / previewScrollable;
-                editor.scrollTop = percentage * editorScrollable;
+            // Find top-most visible header in preview
+            // Simple approach: Iterate all headers relative to scrollTop
+            // Better: use the stored TOC and check their current offset in DOM
+
+            let visibleHeaderIndex = -1;
+            const findEl = (h) => {
+                const els = previewRef.current.querySelectorAll(`h${h.level}`);
+                for (let ex of els) if (ex.innerText === h.text) return ex;
+                return null;
+            };
+
+            for (let i = 0; i < toc.length; i++) {
+                const el = findEl(toc[i]);
+                if (el && el.offsetTop <= scrollTop + 50) {
+                    visibleHeaderIndex = i;
+                } else if (el && el.offsetTop > scrollTop + 50) {
+                    break;
+                }
             }
+
+            if (visibleHeaderIndex !== -1) {
+                const currentHeading = toc[visibleHeaderIndex];
+                const nextHeading = toc[visibleHeaderIndex + 1];
+                const currentEl = findEl(currentHeading);
+
+                if (currentEl) {
+                    const minTop = currentEl.offsetTop;
+                    let maxTop = previewPane.scrollHeight;
+                    let minChar = currentHeading.charIndex;
+                    let maxChar = content.length;
+
+                    if (nextHeading) {
+                        const nextEl = findEl(nextHeading);
+                        if (nextEl) {
+                            maxTop = nextEl.offsetTop;
+                            maxChar = nextHeading.charIndex;
+                        }
+                    }
+
+                    const progress = (scrollTop - minTop) / (maxTop - minTop || 1);
+                    const targetChar = minChar + (progress * (maxChar - minChar));
+
+                    const targetScroll = (targetChar / content.length) * editor.scrollHeight;
+                    editor.scrollTop = targetScroll;
+                    return;
+                }
+            }
+        }
+
+        // Fallback
+        if (editor && previewPane) {
+            const p = previewPane.scrollTop / (previewPane.scrollHeight - previewPane.clientHeight);
+            editor.scrollTop = p * (editor.scrollHeight - editor.clientHeight);
         }
     };
 

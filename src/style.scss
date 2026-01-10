@@ -326,9 +326,13 @@ body.admin-bar #pw-article-writer-app {
         /* Editor & Preview Common */
         .pw-pane {
             flex: 1;
+            /* Flexbox fix for overflow */
+            min-width: 0;
             overflow-y: auto;
+            overflow-x: hidden;
             /* Default padding, overridden in split-view */
             padding: 40px 60px;
+            box-sizing: border-box;
 
             &::-webkit-scrollbar {
                 width: 8px;
