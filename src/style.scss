@@ -50,7 +50,21 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 9999;
+    z-index: 99999;
+    /* Use high index to cover WP menu if intended, OR adjust index to sit below admin bar */
+}
+
+/* Fix for WordPress Admin Bar overlap */
+body.admin-bar #pw-article-writer-app {
+    top: 32px;
+    height: calc(100vh - 32px);
+}
+
+@media screen and (max-width: 782px) {
+    body.admin-bar #pw-article-writer-app {
+        top: 46px;
+        height: calc(100vh - 46px);
+    }
 }
 
 /* Sidebar (Table of Contents) */
