@@ -612,9 +612,23 @@ body.admin-bar #pw-article-writer-app {
     .pw-checkbox-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        max-height: 220px;
+        gap: 2px;
+        max-height: 240px;
         overflow-y: auto;
+        margin-bottom: 8px;
+        padding-right: 4px;
+
+        /* Custom scrollbar */
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
 
         .pw-checkbox-item {
             display: flex;
@@ -622,32 +636,54 @@ body.admin-bar #pw-article-writer-app {
             font-size: 13px;
             cursor: pointer;
             user-select: none;
+            padding: 6px 8px;
+            border-radius: 4px;
+            transition: background-color 0.1s;
+
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.04);
+            }
 
             input {
-                margin-right: 8px;
+                margin: 0 10px 0 0;
                 cursor: pointer;
+                width: 16px;
+                height: 16px;
+                accent-color: var(--pw-accent-color);
+                border-radius: 3px;
             }
 
             span {
                 color: var(--pw-text-primary);
-            }
-
-            &:hover span {
-                color: var(--pw-accent-color);
+                line-height: 1.4;
             }
         }
     }
 
     .pw-link-btn {
-        display: inline-block;
-        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
         color: var(--pw-accent-color);
+        background: transparent;
         text-decoration: none;
         margin-top: 8px;
         cursor: pointer;
+        padding: 8px;
+        border: 1px dashed var(--pw-border-color);
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.2s ease;
 
         &:hover {
-            text-decoration: underline;
+            background-color: rgba(34, 113, 177, 0.05); /* WordPress Blue Tint */
+            border-color: var(--pw-accent-color);
+            text-decoration: none;
+        }
+
+        &:active {
+           background-color: rgba(34, 113, 177, 0.1); 
         }
     }
 
@@ -753,5 +789,49 @@ body.admin-bar #pw-article-writer-app {
         font-size: 11px;
         color: var(--pw-text-secondary);
         margin-top: 6px;
+    }
+
+    /* Radio List */
+    .pw-radio-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+
+        .pw-radio-item {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            margin-bottom: 4px;
+
+            input[type="radio"] {
+                margin-top: 3px;
+                margin-right: 10px;
+            }
+
+            input[type="checkbox"] {
+                margin-top: 3px;
+                margin-right: 10px;
+            }
+
+            .pw-radio-content {
+                display: flex;
+                flex-direction: column;
+
+                .pw-radio-label {
+                    font-size: 13px;
+                    color: var(--pw-text-primary);
+                    font-weight: 500;
+                    line-height: 1.4;
+                }
+
+                .pw-radio-desc {
+                    font-size: 12px;
+                    color: var(--pw-text-secondary);
+                    line-height: 1.4;
+                    margin-top: 2px;
+                }
+            }
+        }
     }
 }

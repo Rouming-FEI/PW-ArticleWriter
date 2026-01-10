@@ -24,9 +24,13 @@ const App = () => {
     // Advanced Meta Data
     const [status, setStatus] = useState('draft');
     const [slug, setSlug] = useState('');
+    const [password, setPassword] = useState('');
+    const [enablePassword, setEnablePassword] = useState(false);
+    const [sticky, setSticky] = useState(false);
+    const [format, setFormat] = useState('standard');
     const [authorName, setAuthorName] = useState(initialData.author || '');
     const [commentStatus, setCommentStatus] = useState('open'); // 'open' or 'closed'
-    const [date, setDate] = useState(initialData.date || ''); // Display string
+    const [date, setDate] = useState(initialData.date || ''); // ISO string
     const [categories, setCategories] = useState([]); // List of {id, name, parent}
     const [selectedCategories, setSelectedCategories] = useState([]); // Array of IDs
     const [tagsInput, setTagsInput] = useState(''); // Comma separated string
@@ -62,6 +66,11 @@ const App = () => {
                     setCommentStatus(post.comment_status);
                     setExcerpt(post.excerpt.raw || '');
                     setSelectedCategories(post.categories || []);
+                    setSticky(post.sticky || false);
+                    setFormat(post.format || 'standard');
+                    setPassword(post.password || '');
+                    setEnablePassword(!!post.password);
+                    setDate(post.date || '');
 
                     // Fetch Tags for this post
                     if (post.tags && post.tags.length > 0) {
@@ -171,7 +180,11 @@ const App = () => {
                 excerpt: excerpt,
                 comment_status: commentStatus,
                 featured_media: featuredMediaId,
-                slug: slug
+                slug: slug,
+                sticky,
+                password: enablePassword ? password : '',
+                format,
+                date: date ? date : undefined
             };
 
             const response = await apiFetch({
@@ -361,22 +374,84 @@ const App = () => {
 
                     {showSettings && (
                         <div className="pw-settings-sidebar">
-                            {/* Summary / Status */}
+                            {/* Status & Visibility */}
                             <div className="pw-settings-section">
-                                <h3 className="pw-section-title">文章属性</h3>
+                                <h3 className="pw-section-title">状态与可见性</h3>
+
+                                <div className="pw-radio-list">
+                                    <label className="pw-radio-item">
+                                        <input type="radio" name="status" value="draft" checked={status === 'draft'} onChange={(e) => setStatus(e.target.value)} />
+                                        <div className="pw-radio-content">
+                                            <span className="pw-radio-label">草稿</span>
+                                            <span className="pw-radio-desc">尚未准备好发布。</span>
+                                        </div>
+                                    </label>
+                                    <label className="pw-radio-item">
+                                        <input type="radio" name="status" value="pending" checked={status === 'pending'} onChange={(e) => setStatus(e.target.value)} />
+                                        <div className="pw-radio-content">
+                                            <span className="pw-radio-label">待审</span>
+                                            <span className="pw-radio-desc">发布前正在等待审阅。</span>
+                                        </div>
+                                    </label>
+                                    <label className="pw-radio-item">
+                                        <input type="radio" name="status" value="private" checked={status === 'private'} onChange={(e) => setStatus(e.target.value)} />
+                                        <div className="pw-radio-content">
+                                            <span className="pw-radio-label">私密</span>
+                                            <span className="pw-radio-desc">只有站点管理员和编辑可见。</span>
+                                        </div>
+                                    </label>
+                                    <label className="pw-radio-item">
+                                        <input type="radio" name="status" value="future" checked={status === 'future'} onChange={(e) => setStatus(e.target.value)} />
+                                        <div className="pw-radio-content">
+                                            <span className="pw-radio-label">已计划</span>
+                                            <span className="pw-radio-desc">在选定日期自动发布。</span>
+                                        </div>
+                                    </label>
+                                    <label className="pw-radio-item">
+                                        <input type="radio" name="status" value="publish" checked={status === 'publish'} onChange={(e) => setStatus(e.target.value)} />
+                                        <div className="pw-radio-content">
+                                            <span className="pw-radio-label">已发布</span>
+                                            <span className="pw-radio-desc">所有人可见。</span>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div className="pw-checkbox-list" style={{ marginBottom: '16px', borderTop: '1px solid var(--pw-border-color)', paddingTop: '12px' }}>
+                                    <label className="pw-checkbox-item">
+                                        <input type="checkbox" checked={enablePassword} onChange={(e) => setEnablePassword(e.target.checked)} />
+                                        <span>密码保护</span>
+                                    </label>
+                                    {enablePassword && (
+                                        <div style={{ marginLeft: '24px', marginBottom: '8px' }}>
+                                            <input
+                                                type="text"
+                                                value={password}
+                                                onChange={(e) => setPassword(e.target.value)}
+                                                className="pw-input-small"
+                                                placeholder="设置密码"
+                                            />
+                                            <p className="pw-help-text">仅对知道密码的人可见。</p>
+                                        </div>
+                                    )}
+                                    <label className="pw-checkbox-item" style={{ alignItems: 'flex-start' }}>
+                                        <input type="checkbox" checked={sticky} onChange={(e) => setSticky(e.target.checked)} style={{ marginTop: '3px' }} />
+                                        <div className="pw-radio-content">
+                                            <div className="pw-radio-label" style={{ fontWeight: 'normal', fontSize: '13px' }}>置顶</div>
+                                            <div className="pw-radio-desc">将此文章在博客中置顶。</div>
+                                        </div>
+                                    </label>
+                                </div>
+
                                 <div className="pw-form-row">
-                                    <label>当前状态</label>
-                                    <select value={status} onChange={(e) => setStatus(e.target.value)} className="pw-select">
-                                        <option value="draft">草稿</option>
-                                        <option value="publish">已发布</option>
-                                        <option value="private">私密</option>
-                                        <option value="pending">待审核</option>
-                                    </select>
+                                    <label>发布时间</label>
+                                    <input
+                                        type="datetime-local"
+                                        className="pw-input"
+                                        value={date ? date.substring(0, 16) : ''}
+                                        onChange={(e) => setDate(e.target.value)}
+                                    />
                                 </div>
-                                <div className="pw-info-row">
-                                    <span>发布时间</span>
-                                    <span className="pw-info-val">立即发布</span>
-                                </div>
+
                                 <div className="pw-info-row">
                                     <span>固定链接 (Slug)</span>
                                     <input type="text" value={slug} onChange={e => setSlug(e.target.value)} className="pw-inline-input" placeholder="自动生成" />
@@ -391,6 +466,32 @@ const App = () => {
                                         <option value="open">开启</option>
                                         <option value="closed">关闭</option>
                                     </select>
+                                </div>
+                            </div>
+
+                            {/* Format Section */}
+                            <div className="pw-settings-section">
+                                <h3 className="pw-section-title">格式</h3>
+                                <div className="pw-radio-list">
+                                    {['standard', 'image', 'aside', 'status', 'video', 'audio', 'quote', 'link', 'gallery', 'chat'].map(fmt => (
+                                        <label className="pw-radio-item" key={fmt}>
+                                            <input type="radio" name="format" value={fmt} checked={format === fmt} onChange={(e) => setFormat(e.target.value)} />
+                                            <div className="pw-radio-content">
+                                                <span className="pw-radio-label">
+                                                    {fmt === 'standard' && '标准'}
+                                                    {fmt === 'image' && '图片'}
+                                                    {fmt === 'aside' && '日志'}
+                                                    {fmt === 'status' && '状态'}
+                                                    {fmt === 'video' && '视频'}
+                                                    {fmt === 'audio' && '音频'}
+                                                    {fmt === 'quote' && '引语'}
+                                                    {fmt === 'link' && '链接'}
+                                                    {fmt === 'gallery' && '相册'}
+                                                    {fmt === 'chat' && '聊天'}
+                                                </span>
+                                            </div>
+                                        </label>
+                                    ))}
                                 </div>
                             </div>
 
